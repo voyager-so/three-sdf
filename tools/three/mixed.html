@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>three-sdf × Three.js • Shuttle</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body {margin:auto;max-width:1120px;padding:3vw;background:#10141b;color:#e1eafa;font:15px/1.5 system-ui}
+canvas {display:block;width:100%;height:auto;border-radius:12px;cursor:crosshair;touch-action:manipulation}
+button {font:inherit;color:inherit;background:#243348;border:1px solid #41536d;border-radius:8px;min-height:44px;padding:0 16px;cursor:pointer}
+button:disabled {opacity:.5;cursor:default}
+a {color:#7fe5e5}
+</style>
+<script type="importmap">
+{"imports":{"three/webgpu":"./node_modules/three/build/three.webgpu.js","three/tsl":"./node_modules/three/build/three.tsl.js"}}
+</script>
+<h1>Shuttle</h1>
+<p>The body is an animated three-sdf solid. The copper beads, teal track and plinth are ordinary Three meshes.</p>
+<canvas></canvas>
+<div id="drilling">
+<p>Tap the spinning block to carve a copper dimple. The beads and track can block your shot.</p>
+<button id="play">Pause</button>
+<button id="undo" disabled>Undo</button>
+<button id="clear" disabled>Clear</button>
+<span role="status" id="status">Preparing picker…</span>
+</div>
+<p><a href="./">Compare raster and implicit rings</a></p>
+<script type="module" src="./mixed.js"></script>
+</html>

@@ -1,0 +1,90 @@
+{
+  "name": "three-sdf",
+  "version": "0.1.0",
+  "repository": {"type": "git", "url": "git+https://github.com/voyager-so/three-sdf.git"},
+  "homepage": "https://voyager-so.github.io/three-sdf/",
+  "license": "(MIT OR Apache-2.0)",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./realtime": {
+      "types": "./dist/realtime.d.ts",
+      "import": "./dist/realtime.js"
+    },
+    "./mesh": {
+      "types": "./dist/mesh.d.ts",
+      "import": "./dist/mesh.js"
+    },
+    "./stl": {
+      "types": "./dist/stl.d.ts",
+      "import": "./dist/stl.js"
+    },
+    "./stl/async": {
+      "types": "./dist/stl-async.d.ts",
+      "import": "./dist/stl-async.js"
+    },
+    "./extract": {
+      "types": "./dist/extract.d.ts",
+      "import": "./dist/extract.js"
+    },
+    "./raycast": {
+      "types": "./dist/raycast.d.ts",
+      "import": "./dist/raycast.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc && node tools/build.js && node tools/standalone.js",
+    "dev": "npm run build && node tools/serve.js",
+    "test": "npm run build && node --test tests/*.test.js",
+    "test:package": "node tools/package-test.js",
+    "capture": "node tools/capture.js",
+    "showcase": "npm run build && node tools/standalone.js --showcase",
+    "site": "npm run build && node tools/standalone.js --site",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@types/three": "0.188.0",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.1",
+    "typescript": "^7.1.2"
+  },
+  "files": [
+    "LICENSE",
+    "docs/*.md",
+    "!docs/ROADMAP[.]md",
+    "dist/index.js",
+    "dist/realtime.js",
+    "dist/stl.js",
+    "dist/stl-async.js",
+    "dist/raycast.js",
+    "dist/extract.js",
+    "dist/mesh.js",
+    "dist/*.d.ts"
+  ],
+  "peerDependencies": {
+    "three": "^0.188.0"
+  },
+  "peerDependenciesMeta": {
+    "three": {
+      "optional": true
+    }
+  },
+  "description": "Solid shapes you can cut, blend and morph live inside a three.js scene.",
+  "keywords": [
+    "three",
+    "threejs",
+    "sdf",
+    "signed-distance-field",
+    "webgpu",
+    "tsl",
+    "raymarching",
+    "csg",
+    "procedural",
+    "stl"
+  ]
+}

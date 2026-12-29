@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Solids you can cut, blend and morph live inside your three.js scene.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="three-sdf">
+<meta property="og:url" content="__SITE__">
+<meta property="og:description" content="Solids you can cut, blend and morph live inside your three.js scene.">
+<meta property="og:image" content="__SITE__social.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A scan through a teal car reveals orange gyroid infill">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="three-sdf">
+<meta name="twitter:description" content="Solids you can cut, blend and morph live inside your three.js scene.">
+<meta name="twitter:image" content="__SITE__social.jpg">
+<title>three-sdf · Live WebGPU solids</title>
+<link rel="canonical" href="__SITE__">
+<link rel="icon" href="./images/mark.svg">
+<link rel="stylesheet" href="./site.css">
+<body class="home">
+<header class="shell">
+  <a class="brand" href="./"><img width="28" height="28" src="./images/mark.svg" alt="">three-sdf</a>
+  <nav aria-label="Main">
+    <a href="./gallery/">Gallery</a>
+    <a href="./docs/">Docs</a>
+    <a href="__REPO__">GitHub</a>
+  </nav>
+</header>
+<main>
+  <section class="hero">
+    <div class="stage">
+      <video muted loop playsinline preload="none" poster="./hero.jpg" src="./hero.mp4" width="1600" height="1000" aria-label="A moving section through a car reveals orange gyroid infill. The car then turns into a motorcycle."></video>
+    </div>
+    <div class="intro shell">
+      <h1>three-sdf</h1>
+      <p>Solids you can cut, blend and morph live inside your three.js scene.</p>
+      <div class="code">
+        <pre><code id="install">npm i three@0.188 three-sdf</code></pre>
+        <button type="button" data-copy="install" aria-label="Copy install command">Copy</button>
+      </div>
+      <div class="actions">
+        <a class="primary" href="./workbench.html" aria-label="Play — Open Workbench">Play ↗</a>
+        <a href="#gallery">Gallery ↓</a>
+      </div>
+    </div>
+    <div class="transport">
+      <a href="./gallery/#meridian">Open this scene live ↗</a>
+      <button id="play" type="button">Pause video</button>
+    </div>
+  </section>
+  <div class="shell">
+    <section id="gallery">
+      <div class="row"><h2>Gallery</h2><a href="./gallery/">Explore the gallery ↗</a></div>
+      <div class="grid">__CARDS__</div>
+    </section>
+    <section class="quick">
+      <div>
+        <h2>A moving cut</h2>
+        <p>One subtraction makes the hole. Each frame moves the drill without rebuilding a mesh.</p>
+        <p>Start with a lit scene and an initialized <code>WebGPURenderer</code> from <code>three/webgpu</code> (r188).</p>
+        <a href="./docs/#three">Three.js guide ↗</a>
+      </div>
+      <div class="code">
+        <pre><code id="snippet">import {box, cylinder, wave} from 'three-sdf'
+import { createSDFMesh } from 'three-sdf/mesh'
+
+const drill = cylinder(.3, 3)
+  .rotateX(Math.PI / 2)
+  .translate(wave(-.5, .5, 4), 0, 0)
+const block = box(2, 2, 1, .12)
+  .material('#168594')
+const cut = block.subtract(drill)
+const part = createSDFMesh(cut, {radius: 1.1})
+scene.add(part)
+
+renderer.setAnimationLoop(ms => {
+  part.setTime(ms / 1000)
+  renderer.render(scene, camera)
+})</code></pre>
+        <button type="button" data-copy="snippet" aria-label="Copy Three.js snippet">Copy</button>
+      </div>
+    </section>
+    <section class="quick">
+      <div><h2>For coding agents</h2><p>Paste this prompt into your editor.</p><a href="__REPO__/blob/main/skills/three-sdf/SKILL.md">Integration skill ↗</a></div>
+      <div class="code">
+        <p id="prompt">Install three@0.188 and three-sdf. Read https://raw.githubusercontent.com/voyager-so/three-sdf/main/skills/three-sdf/SKILL.md and follow docs/recipes.md to make a teal plate with three adjustable holes. Run it locally in a WebGPU browser. Change the radius and verify that all three holes update. Check the console and fix any errors.</p>
+        <button type="button" data-copy="prompt" aria-label="Copy agent prompt">Copy</button>
+      </div>
+    </section>
+    <span id="copy-status" role="status" class="sr-only"></span>
+    <footer class="row">
+      <a href="./docs/">Documentation</a>
+      <nav><a href="__REPO__/blob/main/docs/recipes.md">Recipes</a><a href="__REPO__/blob/main/docs/scene.md">API</a><a href="__REPO__/blob/main/LICENSE">License</a></nav>
+    </footer>
+  </div>
+</main>
+<script type="module" src="./home.js"></script>
+</html>

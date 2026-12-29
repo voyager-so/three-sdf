@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101113">
+<title>three-sdf · WebGPU studies</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./examples/style.css">
+<header>
+  <div class="brand">
+    <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+      <path d="m16 2 13 7-13 7L3 9Z M3 15l13 7 13-7 M3 21l13 7 13-7"/>
+    </svg>
+    three-sdf
+  </div>
+  <nav aria-label="Scenes">
+    <a href="#roadster">Argent</a>
+    <a href="#slipstream">Slipstream</a>
+    <a href="#orrery">Orrery</a>
+    <a href="#pelagic">Pelagic</a>
+    <a href="#relic">Relic</a>
+    <a href="#cathedral">Cathedral</a>
+    <a href="#crystal">Crystal</a>
+    <a href="#foundry">Foundry</a>
+    <a href="#vesper">Vesper</a>
+    <a href="#chroma">Chroma</a>
+    <a href="#bloom">Bloom</a>
+    <a href="#factory">Factory</a>
+    <a href="#section">Section</a>
+    <a href="#mercury">Mercury</a>
+    <a href="#zoom">Zoom</a>
+    <a href="#terrain">Terrain</a>
+    <a href="#starter">Starter</a>
+  </nav>
+  <a id="source" href="./examples/factory.js" target="_blank" rel="noopener">Source <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 10l8-8m-7 0h7v7"/></svg></a>
+</header>
+<main>
+  <div class="preview">
+    <div class="stage">
+      <div class="surface">
+        <canvas width="640" height="400" aria-label="3D scene. Drag to orbit. Scroll or pinch to zoom."></canvas>
+        <svg id="guide" viewBox="0 0 1600 1000" aria-hidden="true">
+          <line stroke="#fff5d9" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+        </svg>
+        <div id="notice" role="status">Starting WebGPU…</div>
+      </div>
+      <div class="timeline">
+        <button id="play" aria-label="Pause" title="Pause (Space)">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h3.5v14H5zm6.5 0H15v14h-3.5z"/></svg>
+        </button>
+        <span id="time">0.00</span>
+        <input id="scrub" type="range" step="0.001" min="0" max="8" value="0" aria-label="Scene time in seconds">
+        <span id="duration">8.00s</span>
+        <button id="reset" title="Reset camera (R)" aria-label="Reset camera">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M3 3v5h5M3 8a7 7 0 1 1 .3 5"/></svg>
+        </button>
+        <button id="photo" disabled title="Pause and save PNG" aria-label="Pause and save PNG">
+          <svg viewBox="0 0 20 20" aria-hidden="true" stroke="currentColor" stroke-width="1.5">
+            <path fill="none" stroke-linejoin="round" d="M2 6h4l1.5-2.5h5L14 6h4v10H2Z"/>
+            <circle cx="10" cy="10.8" r="3" fill="none"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+  <section aria-label="Scene controls">
+    <div class="description">
+      <h1 id="title">WebGPU studies</h1>
+      <button id="sample-cut" hidden disabled><strong></strong><span></span></button>
+      <span class="hint" id="hint" role="status">Drag to orbit · Scroll or pinch to zoom</span>
+      <a id="report" hidden>Save benchmark JSON</a>
+    </div>
+    <div id="models" hidden>
+      <input id="model" type="file" accept=".stl" hidden>
+      <button id="open">Open binary STL</button>
+      <span>Local only</span>
+      <button id="restore">Reset model</button>
+    </div>
+    <div id="edits" hidden>
+      <button data-action="undo">Undo</button>
+      <button data-action="redo">Redo</button>
+      <button data-action="clear">Clear</button>
+      <button data-action="replay">Replay</button>
+    </div>
+    <div id="controls"></div>
+    <div id="gesture" role="group" aria-label="Drag action" hidden>
+      <button aria-pressed="true" title="Drag to orbit">Orbit</button>
+      <button aria-pressed="false" title="Drag to cut a line or hold Shift while dragging">Slice</button>
+    </div>
+    <div id="export" hidden>
+      <button id="save" disabled>Export STL</button>
+      <select id="detail" aria-label="STL sampling resolution and mesh density">
+        <optgroup label="Standard · tetrahedra">
+          <option value="40">Standard · 40³</option>
+          <option value="96" selected>Standard · 96³</option>
+        </optgroup>
+        <optgroup label="Fewer triangles · cubes">
+          <option value="40-cubes">Compact · 40³</option>
+          <option value="96-cubes">Compact · 96³</option>
+        </optgroup>
+      </select>
+      <span id="saved" role="status"></span>
+    </div>
+    <div class="settings">
+      <button id="measure" disabled title="Time 60 frames on this device">Benchmark</button>
+      <div class="stats" title="Submitted frames per second and average interval between submissions">
+        <span id="rate">— fps</span><span id="interval">— ms</span><span id="size">640 × 400</span>
+      </div>
+      <select id="quality" aria-label="Render resolution or adaptive target">
+        <option value="auto60">Auto · 60 fps</option>
+        <option value="auto30">Auto · 30 fps</option>
+        <option value="320">320 × 200</option>
+        <option value="640">640 × 400</option>
+        <option value="960">960 × 600</option>
+        <option value="1280">1280 × 800</option>
+        <option value="1920">1920 × 1200</option>
+      </select>
+    </div>
+  </section>
+</main>
+<script type="module" src="./examples/player.js"></script>
+</html>

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>three-sdf × Three.js • Breach</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root {color-scheme:dark}
+body {margin:auto;max-width:1120px;padding:3vw;background:#031326;color:#c5e2ec;font:15px/1.55 system-ui}
+canvas {display:block;width:100%;height:auto;border-radius:12px}
+a {color:#72f5ed}
+a[aria-current]{color:inherit;text-decoration:none}
+button {background:#142b3c;color:inherit;border:1px solid #27506a;border-radius:6px;padding:10px 16px}
+button:hover {color:white;cursor:pointer}
+canvas {cursor:crosshair;touch-action:manipulation}
+h1 {font-weight:500;letter-spacing:-.04em}
+</style>
+<script type="importmap">
+{"imports":{"three/webgpu":"./node_modules/three/build/three.webgpu.js","three/tsl":"./node_modules/three/build/three.tsl.js"}}
+</script>
+<h1>Breach</h1>
+<canvas></canvas>
+<p>Tap a tower to pause the siege and drill a hole through the central district.</p>
+<div id="actions">
+  <button data-action="undo">Undo</button>
+  <button data-action="redo">Redo</button>
+  <button data-action="clear">Clear</button>
+  <button data-action="replay">Replay</button>
+</div>
+<p><a id="sunset" href="./breach.html">Sunset</a> · <a id="night" href="?night">Nocturne</a> · <a href="./">Compare raster and implicit rings</a></p>
+<p id="status" role="status"></p>
+<script type="module">
+  import { launch } from './hybrid.js'
+  const params=new URLSearchParams(location.search)
+  const night=params.has('night')
+  document.querySelector(night?'#night':'#sunset').setAttribute('aria-current','page')
+  if(night){
+    document.title+=' · Nocturne'
+    document.querySelector('h1').textContent='Breach · Nocturne'
+  }
+  import(night?'./nocturne.js':'./breach.js').then(async ({default:model})=>{
+    if(params.has('capture')) return launch(model)
+    const width=Math.min(1920,Math.max(160,Number(params.get('w'))||960))
+    const canvas=document.querySelector('canvas')
+    const draw=await model.mount(undefined,canvas)
+    let start,seconds=0,playing=true,dirty=false,picking=false
+    function animate(ms){
+      requestAnimationFrame(animate)
+      if(!playing&&!draw.actions.active&&!dirty)return
+      if(playing){
+        start??=ms
+        seconds=(ms-start)/1000
+      }
+      draw(seconds,{width})
+      dirty=false
+    }
+    canvas.onclick=async e=>{
+      if(picking)return
+      const box=canvas.getBoundingClientRect(),resume=playing
+      playing=false
+      picking=true
+      try{
+        const hit=await draw.actions.fire(2*(e.clientX-box.left)/box.width-1,1-2*(e.clientY-box.top)/box.height)
+        if(!hit&&resume)playing=true
+        document.querySelector('#status').textContent=hit?'Cuts · '+draw.actions.count:'Aim at a foreground tower'
+        dirty=true
+      }catch(error){document.querySelector('#status').textContent=error.message}
+      finally{picking=false}
+    }
+    document.querySelector('#actions').onclick=e=>{
+      const action=e.target.dataset.action
+      if(!action||picking)return
+      draw.actions[action]()
+      playing=action==='replay'
+      if(playing)start=undefined
+      dirty=true
+      document.querySelector('#status').textContent=playing?'':'Cuts · '+draw.actions.count
+    }
+    requestAnimationFrame(animate)
+  }).catch(error=>{
+    document.querySelector('#status').textContent=error.message+' • See docs/three.md for setup.'
+    console.error(error)
+  })
+</script>
+</html>

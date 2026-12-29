@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  node:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        node-version: [22, 24]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node-version }}
+      - run: npm ci
+      - run: npm test
+      - run: npm run test:package -- --minimum
+      - name: Test release staging
+        run: |
+          if [ -d release ]; then
+            node --test release/*.test.js
+          else
+            echo "Skipping release staging tests because release/ is absent."
+          fi
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm install --prefix tools/three --no-package-lock --no-save --ignore-scripts three@0.188.0
+      - run: npm run build
+      - run: node tools/canvas-test.js
+      - run: node tools/first-frame-test.js
+      - run: node tools/three/frame-test.js

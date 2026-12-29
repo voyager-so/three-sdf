@@ -1,0 +1,175 @@
+:root {
+  color-scheme: dark;
+  --text: #f6f4ec;
+  --sub: #a5a7ad;
+  --line: #303236;
+  --accent: #ff9a61;
+  --gap: clamp(16px, 2.4vw, 48px);
+  --header: clamp(52px, 8vh, 80px);
+  --rail: clamp(224px, 21vw, 320px);
+  --timeline: 52px;
+  background: #101113;
+  color: var(--text);
+  font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box }
+body {
+  margin: auto;
+  max-width: 2100px;
+  padding: env(safe-area-inset-top) max(var(--gap), env(safe-area-inset-right))
+    env(safe-area-inset-bottom) max(var(--gap), env(safe-area-inset-left));
+}
+header, .brand, nav, .timeline, .stats { display: flex; align-items: center }
+header { height: var(--header); border-bottom: 1px solid var(--line); gap: var(--gap) }
+.brand { gap: 9px; font-weight: 650; font-size: 20px; letter-spacing: -.04em }
+.brand svg { color: var(--accent) }
+nav {
+  position: relative;
+  gap: clamp(16px, 1.6vw, 32px);
+  margin: 0 auto;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #45464b transparent;
+}
+a { min-height: 44px; color: var(--sub); text-decoration: none; padding: 12px 0; transition: color .15s }
+a:hover, a[aria-current] { color: var(--text) }
+a[aria-current] { text-decoration: underline; text-underline-offset: 7px; text-decoration-color: var(--accent); text-decoration-thickness: 2px }
+#source { flex: none; text-align: right }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+nav a:focus-visible { outline-offset: -2px }
+
+/* Keep the film and its timeline together. The number of controls should
+   never resize the stage while a new scene is compiling. */
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--rail);
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--gap);
+  height: calc(100dvh - var(--header) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  padding: min(2.4vh, var(--gap)) 0;
+  max-width: calc((100dvh - var(--header) - var(--timeline)) * 1.6 + var(--rail) + var(--gap));
+  margin: auto;
+}
+.preview { container-type: size; display: grid; place-items: center }
+.stage { width: min(100cqw, calc((100cqh - var(--timeline)) * 1.6)) }
+.surface { position: relative; overflow: hidden; border-radius: 9px; background: #181a1e }
+canvas { display: block; width: 100%; aspect-ratio: 8/5; touch-action: none; cursor: grab }
+canvas:active { cursor: grabbing }
+.surface canvas + canvas { position: absolute; inset: 0; pointer-events: none }
+#notice {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  background: #16191df5; padding: 24px; color: #d7dde6;
+  overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+#notice[hidden], button[hidden] { display: none }
+.timeline, .stats { font: 12px/1.45 ui-monospace, "SFMono-Regular", Consolas, monospace; color: #cccfd4 }
+.timeline { height: var(--timeline); gap: 10px; container-type: inline-size }
+@container (max-width: 325px) { #duration { display: none } }
+#photo[aria-busy=true] { color: var(--accent) }
+button, select, input { cursor: pointer }
+button {
+  display: grid; place-items: center; border: 0; color: var(--text);
+  background: none; min-height: 44px; min-width: 44px; font: inherit; padding: 0;
+}
+button:disabled { opacity: .45; cursor: default }
+button svg { width: 18px; height: 18px; fill: currentColor }
+@media (hover:hover) {
+  button:hover:not(:disabled) { color: var(--accent) }
+}
+input[type=range] {
+  appearance: none; background: linear-gradient(to right, var(--accent) var(--done,0%), #46484d 0) center/100% 3px no-repeat;
+  min-width: 0; flex: 1; height: 44px; margin: 0;
+  border-radius: 4px;
+}
+input::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--text) }
+input::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; border: 0; background: var(--text) }
+
+section {
+  display: flex;
+  flex-direction: column;
+  align-self: center;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 4px;
+  gap: 16px;
+  font-size: 13px;
+  scrollbar-width: thin;
+}
+h1 { font-size: clamp(19px, 1.6vw, 26px); line-height: 1.2; letter-spacing: -.035em; margin: 0 0 8px; font-weight: 590 }
+.description { overflow-wrap: anywhere }
+.hint { color: var(--sub) }
+#report:not([hidden]) { display: block; color: var(--accent); width: fit-content }
+#sample-cut:not([hidden]) {
+  display: flex; justify-content: space-between; gap: 5px; width: 100%; padding: 6px 8px;
+  border-radius: 6px; color: #ffd3b8; background: #492b1d; text-align: left;
+}
+#sample-cut:hover:not(:disabled) { background: #63371f }
+#sample-cut:disabled { opacity: 1; color: var(--sub); background: #1b1d21 }
+#sample-cut strong { flex: none }
+#sample-cut span { font-size: 12px; text-align: right }
+@media (max-width: 359px) {
+  section:has(#sample-cut:not([hidden])) { gap: 4px }
+}
+#sample-cut:not([hidden]) + .hint { display: block; margin-top: 4px }
+@media (max-height: 359px) and (min-width: 560px) {
+  .description:has(#sample-cut:not([hidden])) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; align-items: center }
+  .description h1 { grid-column: 1/-1 }
+  #sample-cut:not([hidden]) { display: block; padding: 4px; text-align: center }
+  #sample-cut span { display: block; text-align: center; text-wrap: balance }
+}
+#models:not([hidden]), #edits:not([hidden]) { display: flex; gap: 6px }
+#models button, #edits button { flex: 1; border-radius: 6px; background: #202226 }
+#models { flex-wrap: wrap }
+#models span { order: 1; width: 100%; color: var(--sub); font-size: 12px }
+#open, #edits [data-action=replay] { color: var(--accent) }
+#controls label { display: grid; grid-template-columns: 1fr auto; align-items: center }
+#controls input { grid-column: 1/-1; grid-row: 2; width: 100% }
+#controls output { color: var(--accent); font: 12px monospace }
+.settings {
+  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px;
+  padding-top: 16px; border-top: 1px solid var(--line);
+}
+.stats { grid-column: 1/-1; grid-row: 1; justify-content: space-between; white-space: nowrap; font-size: 11px }
+#rate { color: var(--accent) }
+#measure { justify-self: start }
+select { min-height: 44px; padding: 6px; border-radius: 6px; border: 1px solid #404247; background: #1d1f22; color: var(--text) }
+
+/* Portrait screens can scroll below the stage without dragging the scene. */
+@media (max-aspect-ratio: 6/5), (max-width: 559px) {
+  main { display: block; height: auto; max-width: none; padding: 16px 0 }
+  .preview { container-type: normal; display: block }
+  .stage { width: 100% }
+  section { margin: 8px auto 0; max-width: 640px; overflow: visible; padding: 0; font-size: 14px }
+  .timeline { gap: 6px }
+  .stats { font-size: 12px }
+}
+@media (max-width: 559px) {
+  header { height: auto; gap: 0; flex-wrap: wrap; justify-content: space-between; padding-top: 4px }
+  nav { order: 1; width: 100%; justify-content: space-between; gap: 12px; font-size: 13px }
+  nav:not(:has(a:nth-child(6))) { gap: 5px; font-size: clamp(12px,3.5vw,14px) }
+}
+/* Short landscape windows leave the timeline visible next to the inspector. */
+@media (max-height: 520px) and (min-width: 560px) {
+  :root { --header: 48px; --timeline: 44px; --gap: 12px }
+  header { gap: 12px }
+  .brand { font-size: 16px; gap: 4px }
+  .brand svg { width: 24px }
+  nav { gap: 12px; font-size: 13px; scrollbar-width: none }
+  .timeline { gap: 4px }
+  section { gap: 5px; padding: 0 4px }
+  h1 { font-size: 17px; margin-bottom: 4px }
+  .settings { gap: 3px; padding-top: 5px }
+}
+
+#export:not([hidden]) { display:grid; grid-template-columns:1fr auto; gap:6px }
+#save { color:var(--accent); background:#202226; border-radius:6px }
+#saved { grid-column:1/-1; font-size:12px; color:var(--sub); overflow-wrap:anywhere }
+#saved:empty { display:none }
+
+#gesture:not([hidden]) { display: flex; gap: 2px; padding: 3px; background: #191a1d; border-radius: 8px }
+#gesture button { flex: 1; border-radius: 6px; color: var(--sub) }
+#gesture [aria-pressed=true] { background: #303236; color: var(--text) }
+#gesture button:last-child[aria-pressed=true] { background: #492b1d; color: #ffbf98 }
+canvas.cut { cursor: crosshair }
+#guide { display: none; pointer-events: none; position: absolute; inset: 0; width: 100%; height: 100% }
+#guide line { filter: drop-shadow(0 0 5px #ff6420) drop-shadow(0 0 1px #ff4100) }

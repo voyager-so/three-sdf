@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>three-sdf · WebGPU comparison</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#edece7;--muted:#a3a9ae;--mint:#72e7cf;--copper:#ffab6e;--rule:#343943}
+body{font:15px/1.5 system-ui,sans-serif;background:#101217;color:var(--ink);margin:0 auto;padding:0 4vw 36px;max-width:1480px}
+header,footer,.row{display:flex;gap:14px;align-items:center;justify-content:space-between}
+header,footer{color:var(--muted);padding:22px 0}
+header{border-bottom:1px solid var(--rule)}
+footer{border-top:1px solid var(--rule);flex-wrap:wrap}
+header strong{color:var(--ink);font-size:20px;letter-spacing:-1px}
+small,output{font:12px/1.5 ui-monospace,monospace;letter-spacing:.045em;font-variant-numeric:tabular-nums}
+small{color:var(--muted)}
+main{display:grid;grid-template-columns:1fr minmax(320px,30%);gap:3.6vw;align-items:start;margin:34px 0}
+section{min-width:0}
+h1{font-weight:500;font-size:clamp(24px,2.8vw,42px);letter-spacing:-.055em;line-height:1.1;margin:0 0 18px}
+p{color:var(--muted);margin:12px 0;font-size:14px}
+canvas{display:block;width:100%;background:#070b10;border-radius:10px;aspect-ratio:1.6}
+#chart{background:none;aspect-ratio:5}
+input{flex:1;min-width:40px;accent-color:var(--copper)}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 12px}
+label{flex:1 1 90px;font-size:12px;color:var(--muted)}
+select,button{display:block;border:1px solid var(--rule);color:inherit;background:#1c2129;border-radius:7px;padding:10px;font:inherit;min-height:42px;cursor:pointer}
+select{width:100%;color:var(--ink);font-size:14px;margin-top:5px}
+button:hover,select:hover{border-color:var(--copper)}
+:disabled{cursor:default;opacity:.52}
+#run{width:100%;color:#191511;font-weight:650;background:var(--copper);border:none;padding:13px}
+#save,#reverse{font-size:12px}
+#startup{font-variant-numeric:tabular-nums;white-space:pre-wrap;font-weight:550}
+.start{border-top:1px solid var(--rule);margin-top:24px;padding-top:16px}
+.start .row{flex-wrap:wrap}
+#progress{height:3px;background:var(--rule);margin:12px 0}
+#progress i{display:block;background:var(--mint);height:100%;width:0}
+#status{min-height:42px;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:13px}
+td,th{padding:10px 0;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums}
+th{font-weight:500}
+th:first-child{text-align:left;color:var(--muted)}
+td:nth-child(2),th:nth-child(2){color:var(--copper)}
+td:nth-child(3),th:nth-child(3){color:var(--mint)}
+#playhead{padding:14px 0}
+#summary{font-weight:500;font-size:19px;line-height:1.4;margin-top:14px}
+#device{overflow-wrap:anywhere}
+@media(max-width:860px){main{grid-template-columns:1fr;gap:10px;margin:24px 0}header,footer{padding:15px 0}p{font-size:13px}}
+</style>
+<header><strong>three-sdf</strong><small>WEBGPU</small></header>
+<main>
+<section>
+  <h1 id="title">Renderer comparison</h1>
+  <canvas id="frame" width="640" height="400" aria-label="Selected scene"></canvas>
+  <div id="playhead" class="row">
+    <select aria-label="Preview build" id="view" style="width:auto;margin:0"><option value="1">B · Candidate</option><option value="0">A · Baseline</option></select>
+    <input id="time" aria-label="Shot time" type="range" min="0" value="0" step=".01">
+    <output id="stamp" for="time">0.00 s</output>
+  </div>
+  <div class="row"><small>QUEUE TIME &nbsp; / &nbsp; MS</small><small id="scale"></small></div>
+  <canvas id="chart" width="1200" height="240" aria-label="Time to render each pair"></canvas>
+  <div class="start">
+    <div class="row"><small>FIRST FRAME &nbsp; / &nbsp; 192 × 120 · FULL</small><small id="order"></small></div>
+    <p id="startup"></p>
+    <p>Includes renderer setup and the first completed draw. Driver caches can favor the second build. Save your results before reloading.</p>
+    <button id="reverse" disabled>Reload in reverse order</button>
+  </div>
+</section>
+<section>
+  <small id="builds"></small>
+  <p>Render each pose twice on this device, alternating which build goes first. Keep this window visible until the run finishes.</p>
+  <div class="controls">
+    <label>Width<select id="width"><option>192</option><option>320</option><option selected>640</option><option>960</option><option>1280</option><option>1920</option></select></label>
+    <label>Shading<select id="quality"><option value="1">Full</option><option value="0">Fast</option></select></label>
+    <label>Pairs<select id="pairs"><option>6</option><option selected>36</option><option>72</option><option>144</option></select></label>
+  </div>
+  <button id="run" disabled>Compare builds</button>
+  <div id="progress"><i></i></div>
+  <p id="status" role="status">Preparing WebGPU…</p>
+  <table>
+    <thead><tr><th>Milliseconds</th><th>A · Baseline</th><th>B · Candidate</th></tr></thead>
+    <tbody id="metrics"></tbody>
+  </table>
+  <div id="summary"></div>
+  <p id="match"></p>
+  <p>Queue time includes submission and completion. GPU timing requires timestamp support. Both exclude readback, display and animation pacing.</p>
+</section>
+</main>
+<footer><small id="device">LOCAL ONLY</small><button id="save" disabled>Save measurements</button></footer>
+<script type="module">/* build */</script>
+</html>

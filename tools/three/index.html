@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>three-sdf × Three.js • Frame test</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body{margin:0 auto;max-width:1120px;padding:3vw;background:#10141b;color:#e1eafa;font:15px/1.5 system-ui}
+  canvas{width:100%;height:auto;border-radius:12px}
+  h1{font-size:1.45rem;margin:.5em 0}
+  a{color:#7fe5e5;margin-right:1em}
+  pre{font:14px/1.6 monospace;white-space:pre-wrap;color:#bfd2e9}
+</style>
+<h1>three-sdf × Three.js</h1>
+<p>Toggle the ring geometry. The copper beads are always rasterized.</p>
+<p><a href="./mixed.html">Animated solid demo</a> <a id="mesh">Triangle ring</a> <a id="field">SDF ring</a></p>
+<canvas></canvas>
+<pre id="metrics">Starting WebGPU…</pre>
+<script type="module">
+  import('./run.js').catch(e=>{
+    document.querySelector('#metrics').textContent = e.message + '\nSee docs/three.md for setup.';
+    console.error(e);
+  });
+</script>
+</html>

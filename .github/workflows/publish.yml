@@ -1,0 +1,100 @@
+name: Publish npm package
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published release tag (vX.Y.Z)
+        required: true
+        type: string
+      manifest_sha256:
+        description: SHA-256 of SHA256SUMS from the reviewed stage
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  npm:
+    if: github.repository == 'voyager-so/three-sdf' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm
+    concurrency:
+      group: npm-publish
+      cancel-in-progress: false
+    env:
+      RELEASE_TAG: ${{ inputs.tag }}
+      MANIFEST_SHA256: ${{ inputs.manifest_sha256 }}
+    steps:
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Set up npm for trusted publishing
+        run: npm install --global 'npm@^11.5.1'
+      - name: Verify published release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REPOSITORY" == voyager-so/three-sdf ]]
+          [[ "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          [[ "$MANIFEST_SHA256" =~ ^[a-f0-9]{64}$ ]]
+          version="${RELEASE_TAG#v}"
+          tarball="${GITHUB_REPOSITORY#*/}-$version.tgz"
+          mkdir release-assets
+          cd release-assets
+          release_tag=$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
+            --json isDraft,tagName --jq 'select(.isDraft == false) | .tagName')
+          [[ "$release_tag" == "$RELEASE_TAG" ]]
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern SHA256SUMS
+          printf '%s  SHA256SUMS\n' "$MANIFEST_SHA256" | sha256sum --check --strict
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern "$tarball"
+          sha256sum -- "$tarball" | cmp - SHA256SUMS
+          tar -xOzf "$tarball" package/package.json > package.json
+          node --input-type=module <<'JS'
+          import {readFileSync} from 'node:fs'
+          import assert from 'node:assert/strict'
+          const {RELEASE_TAG,GITHUB_REPOSITORY}=process.env
+          const pkg=JSON.parse(readFileSync('package.json','utf8'))
+          assert.equal(pkg.name,GITHUB_REPOSITORY.split('/')[1])
+          assert.equal('v'+pkg.version,RELEASE_TAG)
+          assert.notEqual(pkg.private,true)
+          JS
+          {
+            printf 'VERIFIED_TARBALL=%s\n' "$PWD/$tarball"
+            printf 'PACKAGE_VERSION=%s\n' "$version"
+          } >> "$GITHUB_ENV"
+      - name: Publish or verify the existing version
+        shell: bash
+        run: |
+          node --input-type=module <<'JS'
+          import {spawnSync} from 'node:child_process'
+          import {createHash} from 'node:crypto'
+          import {readFileSync} from 'node:fs'
+          const {GITHUB_REPOSITORY,PACKAGE_VERSION,VERIFIED_TARBALL}=process.env
+          const name=GITHUB_REPOSITORY.split('/')[1]
+          const integrity='sha512-'+createHash('sha512').update(readFileSync(VERIFIED_TARBALL)).digest('base64')
+          const registry='https://registry.npmjs.org'
+          async function exists(){
+            const res=await fetch(registry+'/'+encodeURIComponent(name)+'/'+PACKAGE_VERSION,{
+              headers:{'cache-control':'no-cache'},signal:AbortSignal.timeout(15000)
+            })
+            if(res.status===404)return false
+            if(!res.ok)throw Error('npm registry returned HTTP '+res.status)
+            const pkg=await res.json()
+            if(pkg.name!==name||pkg.version!==PACKAGE_VERSION||pkg.dist?.integrity!==integrity)
+              throw Error('Existing npm version does not match the reviewed tarball')
+            console.log(name+'@'+PACKAGE_VERSION+' already has the reviewed integrity')
+            return true
+          }
+          if(!await exists()){
+            const result=spawnSync('npm',['publish',VERIFIED_TARBALL,'--registry',registry,
+              '--provenance','--access','public'],{stdio:'inherit'})
+            if(result.error)throw result.error
+            if(result.status!==0&&!await exists())process.exitCode=1
+          }
+          JS

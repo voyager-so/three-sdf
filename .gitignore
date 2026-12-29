@@ -1,0 +1,8 @@
+node_modules
+dist/
+out/
+*.mp4
+!tools/site/hero.mp4
+*.log
+*.tgz
+tools/native/package-lock.json

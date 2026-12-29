@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>three-sdf × Three.js • Destroy Everything</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root {color-scheme:dark}
+body {margin:auto;max-width:1120px;padding:3vw;background:#031326;color:#c5e2ec;font:15px/1.55 system-ui}
+canvas {display:block;width:100%;height:auto;border-radius:12px}
+a {color:#72f5ed}
+h1 {font-weight:500;letter-spacing:-.04em}
+</style>
+<script type="importmap">
+{"imports":{"three/webgpu":"./node_modules/three/build/three.webgpu.js","three/tsl":"./node_modules/three/build/three.tsl.js"}}
+</script>
+<h1>Destroy Everything</h1>
+<canvas></canvas>
+<p>Live editable SDF architecture with Three.js lighting and beams.</p>
+<p><a href="./">Compare raster and implicit rings</a></p>
+<p id="status" role="status"></p>
+<script type="module">
+  import { launch } from './hybrid.js'
+  import('./city.js').then(m=>launch(m.default)).catch(error=>{
+    document.querySelector('#status').textContent=error.message+' • See docs/three.md for setup.'
+    console.error(error)
+  })
+</script>
+</html>
