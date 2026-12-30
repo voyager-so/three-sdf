@@ -10,5 +10,6 @@
 - [Export](extract.md) the current solid to triangles or binary STL.
 - [Lighting](light.md) covers lights, materials and lenses.
 - [Performance](bench.md) covers frame timing and resolution.
+- [SDFs and triangles](triangles.md) compares moving cuts, blends and static models.
 
 Guide links to images, `examples/`, `tools/`, `src/` and the repository root `index.html` are for a repository checkout.

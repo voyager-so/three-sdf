@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.1
+
+- Compare moving cuts, blends and static models with triangle meshes in
+  `docs/triangles.md`, including the cases triangles win.
+- Reproduce the comparison with the benchmark in `tools/versus`.
+
+The library code is unchanged from 0.1.0.
+
 ## 0.1.0
 
 First public release.

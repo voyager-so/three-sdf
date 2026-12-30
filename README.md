@@ -6,7 +6,7 @@
 
 [Live demo](https://voyager-so.github.io/three-sdf/) · [Playground](https://voyager-so.github.io/three-sdf/workbench.html) · [Docs](docs/README.md) · [Get started](#get-started)
 
-A signed distance field describes a surface by the distance to it. Cut a hole with `block.subtract(drill)`, blend two parts with `a.union(b, .08)` or morph between shapes with `morph(a, b, input(0))`. Move the drill or change the input every frame without rebuilding a mesh.
+A signed distance field describes a surface by the distance to it. Cut a hole with `block.subtract(drill)`, blend two parts with `a.union(b, .08)` or morph between shapes with `morph(a, b, input(0))`. Move the drill or change the input every frame without rebuilding a mesh. See [where this beats triangles and where it does not](docs/triangles.md).
 
 ## Gallery
 

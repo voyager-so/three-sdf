@@ -1,6 +1,6 @@
 {
   "name": "three-sdf",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "repository": {"type": "git", "url": "git+https://github.com/voyager-so/three-sdf.git"},
   "homepage": "https://voyager-so.github.io/three-sdf/",
   "license": "(MIT OR Apache-2.0)",
